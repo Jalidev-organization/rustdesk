@@ -1,3 +1,4 @@
+# Fork: las APK incluyen el servidor propio desde los secrets de CI.
 name: Flutter Nightly Build
 
 on:
