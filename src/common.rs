@@ -2357,6 +2357,24 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// Server settings baked in at compile time, e.g. from CI secrets, so a custom
+/// build reaches its own server without manual setup. Kept as defaults so the
+/// user and a custom client config can still override them.
+pub fn apply_builtin_server_config() {
+    let builtin = [
+        ("custom-rendezvous-server", option_env!("RENDEZVOUS_SERVER")),
+        ("relay-server", option_env!("RELAY_SERVER")),
+        ("api-server", option_env!("API_SERVER")),
+        ("key", option_env!("RS_PUB_KEY")),
+    ];
+    let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+    for (k, v) in builtin {
+        if let Some(v) = v.map(str::trim).filter(|v| !v.is_empty()) {
+            defaults.entry(k.to_owned()).or_insert_with(|| v.to_owned());
+        }
+    }
+}
+
 pub fn load_custom_client() {
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
